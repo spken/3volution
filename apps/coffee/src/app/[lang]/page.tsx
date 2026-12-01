@@ -56,7 +56,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Marquee items={t.marquee} />
         <Pillars t={t.pillars} />
         <Story t={t.story} />
-        <Menu t={t.menu} />
+        <Menu t={t.menu} order={t.order} lang={lang} />
         <Statement text={t.statement} />
         <Gallery t={t.gallery} />
         <Booking t={t.booking} lang={lang} />

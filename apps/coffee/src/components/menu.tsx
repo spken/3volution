@@ -4,13 +4,18 @@ import Image from "next/image";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Dictionary } from "@/i18n/dictionaries/de";
+import type { Locale } from "@/i18n/config";
+import { useCart } from "@/lib/cart";
 import { images } from "@/lib/images";
+import { formatPrice, isItemId, prices } from "@/lib/menu";
 import { Reveal, SplitReveal } from "./motion";
+import { OrderSheet, QtyControl } from "./order-sheet";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export function Menu({ t }: { t: Dictionary["menu"] }) {
+export function Menu({ t, order, lang }: { t: Dictionary["menu"]; order: Dictionary["order"]; lang: Locale }) {
   const [active, setActive] = useState(0);
+  const cart = useCart();
   const tabsRef = useRef<(HTMLButtonElement | null)[]>([]);
   const uid = useId();
   const tab = t.tabs[active];
@@ -118,10 +123,17 @@ export function Menu({ t }: { t: Dictionary["menu"] }) {
                         {item.name}
                       </h3>
                       <span aria-hidden="true" className="mb-1.5 flex-1 border-b border-dotted border-ink/30" />
-                      <span className="font-display text-xl tabular-nums">
-                        <span className="sr-only">{t.currency} </span>
-                        {item.price}
-                      </span>
+                      {isItemId(item.id) && (
+                        <>
+                          <span className="font-display text-xl tabular-nums">
+                            <span className="sr-only">{t.currency} </span>
+                            {formatPrice(prices[item.id])}
+                          </span>
+                          <div className="self-center">
+                            <QtyControl id={item.id} name={item.name} qty={cart[item.id] ?? 0} t={order} />
+                          </div>
+                        </>
+                      )}
                     </div>
                     <p className="mt-1 text-sm text-ink/65">{item.desc}</p>
                   </motion.li>
@@ -138,6 +150,8 @@ export function Menu({ t }: { t: Dictionary["menu"] }) {
           </p>
         </div>
       </div>
+
+      <OrderSheet t={order} menu={t} lang={lang} />
     </section>
   );
 }
